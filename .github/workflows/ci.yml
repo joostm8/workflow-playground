@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        config: [config_a.yml, config_b.yml]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          check-latest: false
+          update-environment: false  # don't update pip, makes it act-compatible
+          cache: 'pip'
+
+
+      - name: Install dependencies
+        run: python -m pip install setuptools .
+
+      - name: Run tests for config
+        env:
+          CONFIG_PATH: configs/${{ matrix.config }}
+        run: |
+          echo "Using config: $CONFIG_PATH"
+          python -m unittest discover -v
